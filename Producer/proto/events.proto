@@ -1,0 +1,45 @@
+syntax = "proto3";
+
+package events;
+
+// Standardized change event carrying data from MongoDB change streams
+message ChangeEvent {
+  // Type of operation
+  enum OperationType {
+    OP_UNKNOWN = 0;
+    OP_INSERT = 1;
+    OP_UPDATE = 2;
+    OP_DELETE = 3;
+  }
+
+  OperationType operationType = 1;
+  string collection = 2;
+  string documentId = 3;
+  string fullDocumentJson = 4; // JSON-serialized full document
+  string updateDescriptionJson = 5; // JSON-serialized update description
+  string resumeToken = 6;
+
+  // Metadata
+  string eventId = 7;
+  string timestamp = 8;
+  string source = 9;
+  string version = 10;
+  string correlationId = 11;
+}
+
+// Request wrapper for publishing a single event
+message PublishEventRequest {
+  ChangeEvent event = 1;
+}
+
+// Response for publish acknowledgment
+message PublishEventResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+service EventService {
+  // Unary RPC to publish a single event
+  rpc PublishEvent(PublishEventRequest) returns (PublishEventResponse);
+}
+

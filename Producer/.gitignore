@@ -1,0 +1,5 @@
+node_modules/
+error.log
+.nyc_output/
+build/
+browser/
